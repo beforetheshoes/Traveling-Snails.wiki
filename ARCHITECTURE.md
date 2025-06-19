@@ -49,6 +49,62 @@ class SomeViewModel {
 }
 ```
 
+### 3. Global Settings Management Pattern
+
+#### AppSettings Singleton Pattern
+Used for app-wide configuration that needs persistence and global access:
+
+```swift
+@Observable
+class AppSettings {
+    static let shared = AppSettings()
+    
+    // Public properties with automatic UserDefaults persistence
+    public var colorScheme: ColorSchemePreference {
+        didSet {
+            UserDefaults.standard.set(colorScheme.rawValue, forKey: "colorScheme")
+        }
+    }
+    
+    // Private init ensures singleton usage
+    private init() {
+        // Initialize from UserDefaults with fallback
+        let savedScheme = UserDefaults.standard.string(forKey: "colorScheme") ?? "system"
+        self.colorScheme = ColorSchemePreference(rawValue: savedScheme) ?? .system
+    }
+}
+```
+
+#### SettingsViewModel Integration
+ViewModels expose settings through computed properties:
+
+```swift
+@Observable @MainActor
+class SettingsViewModel {
+    private let appSettings = AppSettings.shared
+    
+    // Expose settings as computed properties for UI binding
+    var colorScheme: ColorSchemePreference {
+        get { appSettings.colorScheme }
+        set { appSettings.colorScheme = newValue }
+    }
+}
+```
+
+#### Global Application in ContentView
+Settings are applied at the root level for app-wide effect:
+
+```swift
+struct ContentView: View {
+    @State private var appSettings = AppSettings.shared
+    
+    var body: some View {
+        mainContent
+            .preferredColorScheme(appSettings.colorScheme.colorScheme)
+    }
+}
+```
+
 #### Current ViewModels:
 - **ActivityFormViewModel**: Form state management and validation
 - **CalendarViewModel**: Calendar state and coordination

@@ -130,6 +130,57 @@ class Trip {
 }
 ```
 
+### 5. App Settings and Observable Pattern
+
+✅ **CORRECT - @Observable Settings with ContentView Integration:**
+```swift
+// AppSettings.swift - Centralized app configuration
+@Observable
+class AppSettings {
+    static let shared = AppSettings()
+    
+    public var colorScheme: ColorSchemePreference {
+        didSet {
+            UserDefaults.standard.set(colorScheme.rawValue, forKey: "colorScheme")
+        }
+    }
+    
+    private init() {
+        let savedScheme = UserDefaults.standard.string(forKey: "colorScheme") ?? "system"
+        self.colorScheme = ColorSchemePreference(rawValue: savedScheme) ?? .system
+    }
+}
+
+// ContentView.swift - Apply settings globally
+struct ContentView: View {
+    @State private var appSettings = AppSettings.shared
+    
+    var body: some View {
+        // Main content here
+        mainContent
+            .preferredColorScheme(appSettings.colorScheme.colorScheme)
+    }
+}
+
+// SettingsViewModel.swift - Expose settings to settings UI
+@Observable @MainActor
+class SettingsViewModel {
+    private let appSettings = AppSettings.shared
+    
+    var colorScheme: ColorSchemePreference {
+        get { appSettings.colorScheme }
+        set { appSettings.colorScheme = newValue }
+    }
+}
+```
+
+**Why this pattern works:**
+- Settings are centralized in `@Observable` class
+- Changes automatically trigger UI updates
+- UserDefaults persistence is handled automatically
+- ContentView applies settings globally via `.preferredColorScheme()`
+- Settings UI can bind directly to SettingsViewModel properties
+
 ## 🧪 Testing SwiftData Patterns
 
 ### Use SwiftDataTestBase for Isolated Tests
