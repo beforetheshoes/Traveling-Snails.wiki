@@ -51,29 +51,69 @@ class SomeViewModel {
 
 ### 3. Global Settings Management Pattern
 
-#### AppSettings Singleton Pattern
-Used for app-wide configuration that needs persistence and global access:
+#### AppSettings with iCloud Sync Pattern
+Used for app-wide configuration that needs persistence, global access, and iCloud synchronization:
 
 ```swift
 @Observable
 class AppSettings {
     static let shared = AppSettings()
     
-    // Public properties with automatic UserDefaults persistence
+    private let ubiquitousStore = NSUbiquitousKeyValueStore.default
+    private let userDefaults = UserDefaults.standard
+    
+    // Public properties with automatic iCloud + UserDefaults persistence
     public var colorScheme: ColorSchemePreference {
-        didSet {
-            UserDefaults.standard.set(colorScheme.rawValue, forKey: "colorScheme")
+        get {
+            // Try iCloud first, fallback to UserDefaults, then system default
+            if let cloudValue = ubiquitousStore.string(forKey: Keys.colorScheme),
+               let preference = ColorSchemePreference(rawValue: cloudValue) {
+                return preference
+            }
+            if let localValue = userDefaults.string(forKey: Keys.colorScheme),
+               let preference = ColorSchemePreference(rawValue: localValue) {
+                return preference
+            }
+            return .system
+        }
+        set {
+            // Write to both stores simultaneously for reliability
+            ubiquitousStore.set(newValue.rawValue, forKey: Keys.colorScheme)
+            userDefaults.set(newValue.rawValue, forKey: Keys.colorScheme)
+            ubiquitousStore.synchronize()
         }
     }
     
     // Private init ensures singleton usage
     private init() {
-        // Initialize from UserDefaults with fallback
-        let savedScheme = UserDefaults.standard.string(forKey: "colorScheme") ?? "system"
-        self.colorScheme = ColorSchemePreference(rawValue: savedScheme) ?? .system
+        setupNotificationHandling()
+    }
+    
+    private func setupNotificationHandling() {
+        // Handle iCloud changes from other devices
+        NotificationCenter.default.addObserver(
+            forName: NSUbiquitousKeyValueStore.didChangeExternallyNotification,
+            object: ubiquitousStore,
+            queue: .main
+        ) { [weak self] notification in
+            self?.handleiCloudChange(notification)
+        }
     }
 }
 ```
+
+#### Why NSUbiquitousKeyValueStore for User Settings
+
+**✅ CORRECT Pattern (Current Implementation):**
+- **NSUbiquitousKeyValueStore**: Purpose-built for user preferences that sync across devices
+- **UserDefaults fallback**: Provides reliability when iCloud is unavailable
+- **Automatic notifications**: Built-in change notifications when other devices update settings
+- **Apple-recommended**: Official Apple solution for syncing user preferences
+
+**❌ WRONG Pattern (Previous Implementation):**
+- **SwiftData for user preferences**: Overkill for simple key-value settings
+- **Fatal crashes**: SwiftData model lifecycle issues with singleton settings access
+- **Complexity**: Relationship management unnecessary for simple preferences
 
 #### SettingsViewModel Integration
 ViewModels expose settings through computed properties:
