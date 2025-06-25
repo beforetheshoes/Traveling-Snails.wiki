@@ -933,3 +933,88 @@ class UniversalActivityFormViewModel {
 - **Consistency**: 100% UI pattern consistency across add/edit/detail contexts
 
 This component architecture establishes a foundation for future UI consistency and dramatically reduces the maintenance burden while improving user experience through standardized interfaces.
+
+## Smart Transportation Icon System
+
+### Dynamic Icon Resolution Pattern
+
+**Problem**: Transportation activities displayed generic car icons instead of specific transportation type icons (airplane, train, ferry, etc.), creating poor visual differentiation and user experience inconsistency.
+
+**✅ CORRECT Solution - Reactive Icon System:**
+
+```swift
+// In UniversalActivityFormViewModel - Real-time form updates
+var currentIcon: String {
+    // For transportation activities, use the selected transportation type icon
+    if case .transportation = activityType,
+       let transportationType = editData.transportationType {
+        return transportationType.systemImage
+    }
+    // For other activity types, use the default icon
+    return icon
+}
+
+// In UnifiedTripActivityDetailView - Edit mode support
+private var currentIcon: String {
+    // In edit mode for transportation activities, use the selected transportation type icon
+    if isEditing,
+       case .transportation = activity.activityType,
+       let transportationType = editData.transportationType {
+        return transportationType.systemImage
+    }
+    // Otherwise, use the activity's default icon
+    return activity.icon
+}
+```
+
+### Activity List Icon Pattern
+
+**ActivityRowView and ActivityTimelineRow Updates:**
+```swift
+// ❌ BEFORE - Generic car icon for all transportation
+Image(systemName: wrapper.type.icon) // Always "car.fill"
+
+// ✅ AFTER - Specific transportation type icons
+Image(systemName: wrapper.tripActivity.icon) // "airplane", "train.side.front.car", etc.
+```
+
+### Transportation Type Icon Mapping
+
+```swift
+enum TransportationType: String, CaseIterable, Codable {
+    case train, plane, boat, car, bicycle, walking
+    
+    var systemImage: String {
+        switch self {
+        case .train: return "train.side.front.car"
+        case .plane: return "airplane"
+        case .boat: return "ferry"
+        case .car: return "car"
+        case .bicycle: return "bicycle"
+        case .walking: return "figure.walk"
+        }
+    }
+}
+```
+
+### Reactive Icon Update Benefits
+
+1. **Immediate Visual Feedback**: Icons update instantly when users change transportation types
+2. **Form System Coverage**: Works in both create (UniversalAddActivityFormContent) and edit (UnifiedTripActivityDetailView) modes
+3. **List Consistency**: Activity lists show specific transportation type icons
+4. **No Save Required**: Real-time updates without needing to save changes first
+5. **Backward Compatible**: Non-transportation activities continue using static icons
+
+### Technical Implementation
+
+**Two Form Systems Enhanced:**
+- **UniversalAddActivityFormContent**: Used for creating new activities
+- **UnifiedTripActivityDetailView**: Used for editing existing activities
+
+Both systems now use computed properties that leverage SwiftUI's `@Observable` pattern for automatic UI updates when `editData.transportationType` changes.
+
+**Key Design Decisions:**
+- **Generic vs Specific Icons**: ActivityWrapper.type.icon remains generic ("car.fill") while tripActivity.icon returns specific transportation type icons
+- **Reactive Pattern**: Uses SwiftUI's @Observable for automatic UI updates
+- **Dual Form Support**: Consistent behavior across both create and edit workflows
+- **Zero Breaking Changes**: Maintains all existing functionality while adding new capabilities
