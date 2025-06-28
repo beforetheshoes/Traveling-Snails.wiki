@@ -616,4 +616,20 @@ func handleErrors() async {
 
 ---
 
-**Usage**: This is your primary reference for integration patterns. For detailed API documentation, see TECHNOLOGY_REFERENCE.md.
+## 📖 Related Wiki Pages
+
+### Core Technical Documentation
+- **[TECHNOLOGY_REFERENCE.md](TECHNOLOGY_REFERENCE.md)** - Detailed API syntax and specifications
+- **[SwiftData-Patterns.md](SwiftData-Patterns.md)** - Specific SwiftData implementation patterns
+- **[ARCHITECTURE.md](ARCHITECTURE.md)** - Overall app architecture and MVVM patterns
+
+### Development Resources
+- **[Development-Workflow.md](Development-Workflow.md)** - Testing procedures and contribution guidelines
+- **[DEPENDENCY_INJECTION_INVESTIGATION.md](DEPENDENCY_INJECTION_INVESTIGATION.md)** - Advanced architectural experiments
+
+### Quick Navigation
+- **[Home.md](Home.md)** - Wiki overview and quick start guide
+
+---
+
+**Usage**: This is your primary reference for integration patterns. Start here for comprehensive technical guidance, then refer to specific technical documentation as needed.

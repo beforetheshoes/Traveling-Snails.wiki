@@ -713,4 +713,19 @@ actor DebuggableActor {
 
 ---
 
-**Note**: This reference provides detailed API syntax. For integration patterns and workflows, use INTEGRATION_PATTERNS_GUIDE.md as your primary reference.
+## 📖 Related Wiki Pages
+
+### Integration and Patterns
+- **[INTEGRATION_PATTERNS_GUIDE.md](INTEGRATION_PATTERNS_GUIDE.md)** - Primary technical guide for practical implementation
+- **[SwiftData-Patterns.md](SwiftData-Patterns.md)** - Specific SwiftData usage patterns and examples
+
+### Architecture and Development
+- **[ARCHITECTURE.md](ARCHITECTURE.md)** - App structure and MVVM patterns
+- **[Development-Workflow.md](Development-Workflow.md)** - Testing procedures and development guidelines
+
+### Quick Navigation
+- **[Home.md](Home.md)** - Wiki overview and getting started guide
+
+---
+
+**Note**: This reference provides detailed API syntax. For integration patterns and workflows, use [INTEGRATION_PATTERNS_GUIDE.md](INTEGRATION_PATTERNS_GUIDE.md) as your primary reference.

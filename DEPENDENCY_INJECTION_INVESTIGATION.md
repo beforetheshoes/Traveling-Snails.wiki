@@ -128,9 +128,8 @@ struct ModernTraveling_SnailsApp: App {
 - `/Traveling Snails/SwiftUI Extensions/ServiceContainerEnvironment.swift` - Container injection
 
 ### App Files
-- `/Traveling Snails/ModernTraveling_SnailsApp.swift` - Modern app with DI (currently disabled)
-- `/Traveling Snails/TestMinimalApp.swift` - Test app for crash isolation
-- `/Traveling Snails/Traveling_SnailsApp.swift` - Original working app (active)
+- `/Traveling Snails/ModernTraveling_SnailsApp.swift` - Modern app with DI (available but not active)
+- `/Traveling Snails/Traveling_SnailsApp.swift` - Original working app (currently active with @main)
 
 ### Test Files
 - `/Traveling Snails Tests/Integration Tests/DependencyInjectionTests.swift` - DI system tests
